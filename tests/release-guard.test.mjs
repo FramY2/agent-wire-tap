@@ -25,7 +25,10 @@ const metadata = {
 const mock =
   (body, status = 200) =>
   async (url, options) => {
-    assert.equal(url, "https://registry.npmjs.org/" + name.replace("/", "%2F"));
+    assert.equal(
+      url,
+      "https://registry.npmjs.org/" + name.replaceAll("/", "%2F"),
+    );
     assert.equal(options.redirect, "error");
     return { status, json: async () => body };
   };
@@ -76,7 +79,7 @@ test("only confirmed absence permits a publish attempt", async () => {
       mock({
         name,
         "dist-tags": { latest: version },
-        versions: { [version]: { name, version } },
+        versions: Object.fromEntries([[version, { name, version }]]),
       }),
     ),
     true,
@@ -99,7 +102,7 @@ test("only confirmed absence permits a publish attempt", async () => {
     {
       name,
       "dist-tags": { latest: version },
-      versions: { [version]: { name, version: "other" } },
+      versions: Object.fromEntries([[version, { name, version: "other" }]]),
     },
   ]) {
     await assert.rejects(published(pkg, env, mock(body)), /metadata/);
